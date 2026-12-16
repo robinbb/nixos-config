@@ -1,0 +1,6 @@
+# Configuration for statix, which ./lint runs.
+
+# repeated_keys (W20) asks for `boot.a = ...; boot.b = ...;` to be merged
+# into one `boot = { a = ...; b = ...; };` set. Flat option paths are the
+# usual NixOS style, and the one that nixos-generate-config writes.
+disabled = [ "repeated_keys" ]

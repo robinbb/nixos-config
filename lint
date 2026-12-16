@@ -1,0 +1,73 @@
+#!/usr/bin/env nu
+
+# Lint this repository. Four checks run, in order, and all of them run even
+# when an earlier one fails:
+#
+#   flake    `nix flake check`: the flake evaluates, and the NixOS
+#            configuration type-checks.
+#   format   Every .nix file is formatted as nixfmt formats it. Nothing is
+#            rewritten; run `nix fmt` to fix the formatting.
+#   statix   Anti-patterns in Nix code (configured in statix.toml).
+#   deadnix  Unused bindings and arguments.
+#
+# The tools come from the nixpkgs pinned in flake.lock, so their versions
+# change only with `nix flake update`.
+#
+# Exit status: 0 if every check passes, otherwise 1.
+
+# Files that tools write, not people: nixos-generate-config writes
+# hardware-configuration.nix, and `cachix use` writes cachix.nix and
+# cachix/*.nix. Changes made by hand would be overwritten, so statix and
+# deadnix skip these files. They are still format-checked.
+def generated-files []: nothing -> list<string> {
+  [hardware-configuration.nix cachix.nix]
+  | append (glob cachix/*.nix | each { path relative-to $env.PWD })
+}
+
+# Run one check, streaming its output, and return whether it passed.
+def run-check [name: string, command: list<string>]: nothing -> bool {
+  print $"(ansi cyan_bold)==> ($name)(ansi reset): ($command | str join ' ')"
+  let passed = try {
+    run-external ($command | first) ...($command | skip 1)
+    $env.LAST_EXIT_CODE == 0
+  } catch {
+    false
+  }
+  if $passed {
+    print $"(ansi green)($name) passed(ansi reset)\n"
+  } else {
+    print $"(ansi red_bold)($name) failed(ansi reset)\n"
+  }
+  $passed
+}
+
+# Build the command that runs a tool from the pinned nixpkgs. --wrapped
+# passes flags such as --check through to the tool.
+def --wrapped pinned [tool: string, ...args: string]: nothing -> list<string> {
+  [nix run --inputs-from . $"nixpkgs#($tool)" --] | append $args
+}
+
+def main [] {
+  cd $env.FILE_PWD
+
+  let generated = generated-files
+  let nix_files = git ls-files '*.nix' | lines
+
+  let checks = [
+    [name command];
+    [flake [nix flake check]]
+    [format (pinned nixfmt --check ...$nix_files)]
+    [statix (pinned statix check ...($generated | each {|f| [--ignore $f] } | flatten))]
+    [deadnix (pinned deadnix --fail --no-lambda-pattern-names --exclude ...$generated)]
+  ]
+
+  let results = $checks | each {|check|
+    {check: $check.name, passed: (run-check $check.name $check.command)}
+  }
+
+  print ($results | update passed {|r| if $r.passed { 'yes' } else { 'NO' } })
+
+  if ($results | any {|r| not $r.passed }) {
+    exit 1
+  }
+}
