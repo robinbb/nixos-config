@@ -16,6 +16,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./cachix.nix
+    ./ssh.nix
   ];
 
   hardware.enableRedistributableFirmware = true;
@@ -68,10 +69,8 @@ in
   services.xserver.xkb.layout = "us";
   services.xserver.xkb.variant = "dvorak";
 
-  services.openssh.enable = true;
   services.tailscale.enable = true;
 
-  programs.mosh.enable = true;
   programs.firefox.enable = true;
   programs.zsh = {
     enable = true;
