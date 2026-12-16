@@ -94,6 +94,20 @@ in
     openDefaultPorts = true; # TCP/UDP 22000 for transfers, UDP 21027 for discovery
   };
 
+  # The synced folders live in their own dataset, whose quota keeps
+  # Syncthing from filling the pool that / and /home share. NixOS does not
+  # manage ZFS properties, so the quota was set by hand:
+  #
+  #   zfs create -o mountpoint=legacy -o quota=80G zroot/root/sync
+  #
+  # Syncthing starts only once the dataset is mounted, so that it never
+  # sees an empty ~/Sync.
+  fileSystems."/home/robinbb/Sync" = {
+    device = "zroot/root/sync";
+    fsType = "zfs";
+  };
+  systemd.services.syncthing.unitConfig.RequiresMountsFor = [ "/home/robinbb/Sync" ];
+
   programs.firefox.enable = true;
   programs.direnv.enable = true; # with nix-direnv, which this enables too
 
