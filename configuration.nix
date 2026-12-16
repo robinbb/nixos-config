@@ -86,6 +86,13 @@ in
 
   programs.firefox.enable = true;
   programs.direnv.enable = true; # with nix-direnv, which this enables too
+
+  # nh wraps nixos-rebuild: `nh os switch` shows the package changes and
+  # asks before switching. NH_FLAKE points it at this repository.
+  programs.nh = {
+    enable = true;
+    flake = "/etc/nixos";
+  };
   programs.zsh = {
     enable = true;
     autosuggestions.enable = true;
