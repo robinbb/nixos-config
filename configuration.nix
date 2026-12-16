@@ -54,8 +54,11 @@ in
       # vlc
       # zoom-us
       bat
+      cachix
       git
+      gnupg
       hledger
+      htop
       hugo
       neovim
       nushell
@@ -64,7 +67,10 @@ in
       smartmontools
       syncthing
       tmux
+      unzip
+      vim
       wget
+      zip
     ]
     ++ [ unstable.claude-code ];
 
