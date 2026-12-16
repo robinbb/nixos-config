@@ -6,16 +6,15 @@
 
 let
   unstable = import <nixos-unstable> {
-    config.allowUnfreePredicate = pkg:
-      builtins.elem (pkgs.lib.getName pkg) [ "claude-code" ];
+    config.allowUnfreePredicate = pkg: builtins.elem (pkgs.lib.getName pkg) [ "claude-code" ];
   };
 in
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-      ./cachix.nix
-    ];
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+    ./cachix.nix
+  ];
 
   hardware.enableRedistributableFirmware = true;
   hardware.cpu.intel.updateMicrocode = true;
@@ -36,8 +35,8 @@ in
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.requestEncryptionCredentials = true;
   boot.zfs.forceImportRoot = false;
-  services.zfs.autoScrub.enable = true;   # monthly integrity check of the pool
-  services.smartd.enable = true;          # watches the SSD's health and logs warnings
+  services.zfs.autoScrub.enable = true; # monthly integrity check of the pool
+  services.smartd.enable = true; # watches the SSD's health and logs warnings
 
   networking.hostName = "think-p300"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
@@ -64,29 +63,32 @@ in
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
-  environment.systemPackages = with pkgs; [
-    # Unused UI packages:
-    #
-    # brave
-    # discord
-    # firefox
-    # signal-desktop
-    # slack
-    # vlc
-    # zoom-us
-    bat
-    git
-    hledger
-    hugo
-    neovim
-    nushell
-    ripgrep
-    ruby
-    smartmontools
-    syncthing
-    tmux
-    wget
-  ] ++ [ unstable.claude-code ];
+  environment.systemPackages =
+    with pkgs;
+    [
+      # Unused UI packages:
+      #
+      # brave
+      # discord
+      # firefox
+      # signal-desktop
+      # slack
+      # vlc
+      # zoom-us
+      bat
+      git
+      hledger
+      hugo
+      neovim
+      nushell
+      ripgrep
+      ruby
+      smartmontools
+      syncthing
+      tmux
+      wget
+    ]
+    ++ [ unstable.claude-code ];
 
   console.earlySetup = true;
   console.keyMap = "dvorak";
@@ -150,7 +152,10 @@ in
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.robinbb = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "audio" ];
+    extraGroups = [
+      "wheel"
+      "audio"
+    ];
     shell = pkgs.zsh;
   };
 
@@ -164,4 +169,3 @@ in
 
   nixpkgs.config.allowUnfree = true;
 }
-
