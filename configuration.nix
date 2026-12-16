@@ -108,8 +108,6 @@ in
   # 20.09 since January 2021.) See `man configuration.nix`.
   system.stateVersion = "20.09";
 
-  nixpkgs.config.allowUnfree = true;
-
   # This system is built from a flake (see flake.nix), so channels are not
   # used. NIX_PATH resolves <nixpkgs> to the system's pinned nixpkgs, and the
   # nix-channel command is removed.
