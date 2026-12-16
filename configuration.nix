@@ -85,6 +85,7 @@ in
   };
 
   programs.firefox.enable = true;
+  programs.direnv.enable = true; # with nix-direnv, which this enables too
   programs.zsh = {
     enable = true;
     autosuggestions.enable = true;
