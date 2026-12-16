@@ -140,6 +140,13 @@ in
   # nix-channel command is removed.
   nix.channel.enable = false;
 
+  # The nix command and flakes, for every user and for root (sudo, nh, the
+  # daemon), so that no command needs --extra-experimental-features.
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
   # Only administrators may use the Nix daemon or run sudo.
   nix.settings.allowed-users = [ "@wheel" ];
   security.sudo.execWheelOnly = true;
