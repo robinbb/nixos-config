@@ -114,4 +114,8 @@ in
   # used. NIX_PATH resolves <nixpkgs> to the system's pinned nixpkgs, and the
   # nix-channel command is removed.
   nix.channel.enable = false;
+
+  # Only administrators may use the Nix daemon or run sudo.
+  nix.settings.allowed-users = [ "@wheel" ];
+  security.sudo.execWheelOnly = true;
 }
