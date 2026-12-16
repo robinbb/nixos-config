@@ -89,6 +89,8 @@ in
 
   services.xrdp.enable = true;
   services.xrdp.defaultWindowManager = "xfce4-session";
+  # Remote desktop is reachable only through Tailscale.
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 3389 ];
 
   users.users.robinbb = {
     isNormalUser = true;
