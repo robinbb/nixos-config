@@ -26,6 +26,10 @@ in
   boot.loader.grub.devices = [ "/dev/disk/by-id/wwn-0x55cd2e414c8915df" ];
   boot.loader.grub.configurationLimit = 10;
 
+  # Empty /tmp at each boot. Between boots, systemd also deletes files in
+  # /tmp that have not been touched for 10 days.
+  boot.tmp.cleanOnBoot = true;
+
   networking.hostId = "00112233";
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.requestEncryptionCredentials = true;
