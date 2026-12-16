@@ -69,7 +69,7 @@ in
     ++ [ unstable.claude-code ];
 
   console.earlySetup = true;
-  console.keyMap = "dvorak";
+  console.useXkbConfig = true; # console keymap from the xkb settings below
   services.xserver.xkb.layout = "us";
   services.xserver.xkb.variant = "dvorak";
 
