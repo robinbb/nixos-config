@@ -71,6 +71,19 @@ in
 
   services.tailscale.enable = true;
 
+  # Run robinbb's existing Syncthing instance as a service. Devices and
+  # folders stay managed in its web interface (http://127.0.0.1:8384).
+  services.syncthing = {
+    enable = true;
+    user = "robinbb";
+    group = "users";
+    dataDir = "/home/robinbb";
+    configDir = "/home/robinbb/.local/state/syncthing";
+    overrideDevices = false;
+    overrideFolders = false;
+    openDefaultPorts = true; # TCP/UDP 22000 for transfers, UDP 21027 for discovery
+  };
+
   programs.firefox.enable = true;
   programs.zsh = {
     enable = true;
