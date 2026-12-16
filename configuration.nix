@@ -2,10 +2,17 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  nixpkgs-unstable,
+  ...
+}:
 
 let
-  unstable = import <nixos-unstable> {
+  # nixpkgs-unstable is the flake input of the same name (see flake.nix).
+  unstable = import nixpkgs-unstable {
+    inherit (pkgs.stdenv.hostPlatform) system;
     config.allowUnfreePredicate = pkg: builtins.elem (pkgs.lib.getName pkg) [ "claude-code" ];
   };
 in
