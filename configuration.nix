@@ -29,8 +29,8 @@
   });
 
   swapDevices =
-    [ { device = "/dev/disk/by-partuuid/6c04262a-f6f3-4b6e-b83d-db414aa26d00"; }
-      { device = "/dev/disk/by-partuuid/f8413d07-bc37-4b96-ba0f-d616dc6a1b1f"; }
+    [ { device = "/dev/disk/by-partuuid/6c04262a-f6f3-4b6e-b83d-db414aa26d00"; priority = 10; }
+      { device = "/dev/disk/by-partuuid/f8413d07-bc37-4b96-ba0f-d616dc6a1b1f"; priority = 10; }
     ];
 
   fileSystems."/boot0" =
@@ -69,7 +69,11 @@
   # blacklistedKernelModules is unreliable. Kernel cmdline always works.
   boot.kernelParams = [
     "initcall_blacklist=algif_aead_init"
+    "zswap.enabled=1"
+    "zfs.zfs_arc_max=17179869184"
   ];
+  boot.zswap.enable = true;
+  boot.zswap.maxPoolPercent = 20;
 
   boot.zfs.forceImportRoot = false;
 
