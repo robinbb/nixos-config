@@ -133,14 +133,11 @@
       diffstat
       discord
       direnv
-      jq
       gh
       # logseq
       markdownlint-cli2
-      nushell
       obsidian
       qbittorrent
-      ruby
       signal-desktop
       syncthing
       trayscale
@@ -148,7 +145,6 @@
       vlc
       vscode
       wl-clipboard
-      # zoom-us
     ];
   };
 
@@ -170,12 +166,16 @@
   environment.systemPackages = with pkgs; [
     bat
     htop
+    jq
     lsof
+    nushell
     ripgrep
+    ruby
     tmux
     tree
     usbutils
     vim
+    yadm
     zoxide
   ];
 
