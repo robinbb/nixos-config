@@ -95,6 +95,8 @@
     # useXkbConfig = true; # use xkb.options in tty.
   };
 
+  services.protonmail-bridge.enable = true;
+
   services.fstrim.enable = true;
 
   # Enable the X11 windowing system.
@@ -166,7 +168,9 @@
   environment.systemPackages = with pkgs; [
     bat
     htop
+    isync  # For mbsync
     jq
+    libsecret
     lsof
     nushell
     ripgrep
