@@ -172,6 +172,7 @@
     jq
     libsecret
     lsof
+    notmuch
     nushell
     ripgrep
     ruby
