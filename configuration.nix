@@ -95,7 +95,12 @@
     # useXkbConfig = true; # use xkb.options in tty.
   };
 
-  services.protonmail-bridge.enable = true;
+  services.protonmail-bridge = {
+    enable = true;
+    path = [ pkgs.gnome-keyring ];
+  };
+  # Bridge resets its vault after three failed starts, so space them out.
+  systemd.user.services.protonmail-bridge.serviceConfig.RestartSec = 60;
 
   services.fstrim.enable = true;
 
