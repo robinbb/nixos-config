@@ -12,6 +12,32 @@
 
   hardware.enableAllFirmware = true;
 
+  # bluez 5.87 regression: the remote endpoint cache is loaded incorrectly, so A2DP
+  # may fail on reconnection. Upstream fix, released in 5.88. Remove at bluez >= 5.88.
+  # https://github.com/bluez/bluez/issues/2321
+  hardware.bluetooth.package = pkgs.bluez.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [
+      (pkgs.fetchpatch {
+        name = "bluez-a2dp-fix-remote-sep-cache.patch";
+        url = "https://github.com/bluez/bluez/commit/b7d71e5067856b0daf2f1f73b3fc95483236610e.patch";
+        hash = "sha256-fx3PQNcIwHitVp2kPE9QUFeFqV3N7cDLeLagN5iNSFk=";
+      })
+    ];
+  });
+
+  # The Bose NC 700 sometimes refuse A2DP while they are also connected to a phone,
+  # and BlueZ does not retry, which leaves only the headset profiles. This makes
+  # PipeWire request A2DP once more, about 2 s after a partial connection.
+  # Side effect: it also tries to connect them when WirePlumber starts (login).
+  services.pipewire.wireplumber.extraConfig."51-bose-nc700-a2dp" = {
+    "monitor.bluez.rules" = [
+      {
+        matches = [ { "device.name" = "bluez_card.4C_87_5D_9E_F2_16"; } ];
+        actions.update-props."bluez5.auto-connect" = [ "a2dp_sink" ];
+      }
+    ];
+  };
+
   swapDevices =
     [ { device = "/dev/disk/by-partuuid/6c04262a-f6f3-4b6e-b83d-db414aa26d00"; priority = 10; }
       { device = "/dev/disk/by-partuuid/f8413d07-bc37-4b96-ba0f-d616dc6a1b1f"; priority = 10; }
